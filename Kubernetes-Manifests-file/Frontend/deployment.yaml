@@ -5,30 +5,36 @@ metadata:
   namespace: three-tier
   labels:
     role: frontend
-    env: demo
-spec: 
+spec:
   replicas: 1
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 25%
   selector:
-    matchLabels: 
+    matchLabels:
       role: frontend
   template:
     metadata:
       labels:
         role: frontend
-    spec: 
-      imagePullSecrets:
-      - name: ecr-registry-secret
+    spec:
       containers:
       - name: frontend
-        image: 407622020962.dkr.ecr.us-east-1.amazonaws.com/frontend:3
-        imagePullPolicy: Always
-        env:
-          - name: REACT_APP_BACKEND_URL
-            value: "http://amanpathakdevops.study/api/tasks"
+        image: three-tier-frontend  # local image in kind
+        imagePullPolicy: IfNotPresent
         ports:
-        - containerPort: 3000
+        - containerPort: 80
+        env:
+        - name: REACT_APP_BACKEND_URL
+          value: http://api-svc:3500/api/tasks
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-svc
+  namespace: three-tier
+spec:
+  selector:
+    role: frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: ClusterIP
