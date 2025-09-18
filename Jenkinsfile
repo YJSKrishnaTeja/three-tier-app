@@ -11,11 +11,7 @@ pipeline {
 
     stages {
 
-        stage('Checkout Code') {
-            steps {
-                git branch: 'main', url: 'https://github.com/YJSKrishnaTeja/three-tier-app.git'
-            }
-        }
+
 
         stage('Build Docker Images') {
             steps {
